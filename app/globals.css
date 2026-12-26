@@ -1,21 +1,26 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.ts";
 
 @layer base {
     :root {
-        --background: #f0f3fa;
-        --primary: #020f1e;
-        --secondary: #020f1ec6;
+        --background: #f8fbff;
+        --primary: #10243b;
+        --secondary: #506379;
 
-        --active: #f2f2f2;
-        --backdrop: #b0b0b06b;
-
-        --card: #d3d4d6;
-        --popover: #ffffff;
-        --muted: #6a6a6a;
+        --card: #eaf1f8;
         --destructive: #ef4444;
-        --ring: #020817;
+        --ring: #4b76a8;
+        --page-gradient: linear-gradient(128deg, #f1f6fc 0%, #eaf1f9 38%, #f4f8fd 72%, #e7eff8 100%);
+        --project-stage: #eff4fa;
+        --project-control: #ffffff;
+        --nav-surface: #ffffff;
+        --nav-surface-border: #d8e2ee;
+        --nav-indicator: #2f6fa5;
+        --nav-indicator-border: #275f91;
+        --nav-indicator-text: #ffffff;
+        --project-arrow: #234c74;
+        --project-arrow-text: #f8fbff;
+        --project-arrow-hover: #38658f;
 
         --radius: 0.5rem;
     }
@@ -25,14 +30,20 @@
         --primary: #bdcfe3;
         --secondary: #9bb0c7;
 
-        --active: #041324;
-        --backdrop: #ffffff1a;
-
         --card: #1e293b;
-        --popover: #020f1e;
-        --muted: #94a3b8;
         --destructive: #ca2140;
         --ring: #cbd5e1;
+        --page-gradient: linear-gradient(128deg, #061426 0%, #091c32 42%, #051222 74%, #08192d 100%);
+        --project-stage: #122238;
+        --project-control: #1e3048;
+        --nav-surface: #172b42;
+        --nav-surface-border: #354c67;
+        --nav-indicator: #aec6e3;
+        --nav-indicator-border: #c5d8ee;
+        --nav-indicator-text: #10243b;
+        --project-arrow: #31587e;
+        --project-arrow-text: #ffffff;
+        --project-arrow-hover: #426f98;
     }
 
     * {
@@ -43,17 +54,70 @@
         @apply flex flex-col items-center justify-center relative w-full lg:min-h-screen lg:snap-start;
     }
 
-    .skills-card {
-        @apply grid grid-cols-3 grid-flow-row justify-items-center p-1 rounded-lg w-full max-w-screen text-primary md:p-4 bg-card;
-    }
 }
 
 @layer utilities {
     .visible-tab {
-        @apply inline-block opacity-100 !important;
+        display: inline-block;
+        opacity: 1 !important;
     }
 
-    .char-limit-reached {
-        @apply text-destructive animate-char-limit-reached;
+}
+
+.site-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--page-gradient);
+}
+
+.navbar-surface {
+    background: var(--nav-surface);
+    border: 1px solid var(--nav-surface-border);
+    box-shadow: 0 5px 16px rgb(31 55 84 / 12%);
+}
+
+.dark .navbar-surface {
+    box-shadow: 0 5px 18px rgb(0 0 0 / 32%);
+}
+
+.nav-indicator {
+    background: var(--nav-indicator);
+    border: 1px solid var(--nav-indicator-border);
+    box-shadow: 0 2px 6px rgb(16 36 59 / 18%);
+}
+
+.nav-link-active {
+    color: var(--nav-indicator-text);
+}
+
+.project-preview {
+    background: var(--project-stage);
+    border-color: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.project-control {
+    background: var(--project-arrow);
+    color: var(--project-arrow-text);
+    border-color: transparent;
+}
+
+.project-control:hover {
+    background: var(--project-arrow-hover);
+    color: var(--project-arrow-text);
+}
+
+.project-control-dock {
+    background: var(--project-control);
+    border-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    box-shadow: 0 4px 14px rgb(17 36 59 / 14%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
     }
 }

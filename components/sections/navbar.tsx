@@ -12,6 +12,12 @@ const windowEvents = ["hashchange", "resize"];
 export default function Navbar() {
     const moveTabPosition = (navLink: HTMLAnchorElement) => {
         if (navLink) {
+            document.querySelectorAll(".nav-link").forEach((link) => {
+                link.classList.toggle("nav-link-active", link === navLink);
+                if (link === navLink) link.setAttribute("aria-current", "page");
+                else link.removeAttribute("aria-current");
+            });
+
             const tab = document.getElementById("tab") as HTMLDivElement;
             const navLinkRect = navLink.getBoundingClientRect();
             const navListLeftPos = document
@@ -34,10 +40,16 @@ export default function Navbar() {
         }
     };
 
-    var lastScrollPos = 0;
+    const clearActiveLink = () => {
+        document.querySelectorAll(".nav-link").forEach((link) => {
+            link.classList.remove("nav-link-active");
+            link.removeAttribute("aria-current");
+        });
+    };
 
-    if (typeof window !== "undefined") {
-        window.onscroll = () => {
+    useEffect(() => {
+        let lastScrollPos = 0;
+        const handleScroll = () => {
             const sections = document.querySelectorAll("section");
 
             const topOfScreen = window.scrollY;
@@ -62,6 +74,7 @@ export default function Navbar() {
                             document
                                 .getElementById("tab")
                                 ?.classList.remove("visible-tab");
+                            clearActiveLink();
                             return;
                         }
 
@@ -78,6 +91,7 @@ export default function Navbar() {
                             document
                                 .getElementById("tab")
                                 ?.classList.remove("visible-tab");
+                            clearActiveLink();
                             return;
                         }
 
@@ -89,11 +103,15 @@ export default function Navbar() {
 
             lastScrollPos = topOfScreen;
         };
-    }
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     useEffect(() => {
         const changeTabPositionOnWindowEvent = () => {
             document.getElementById("tab")?.classList.remove("visible-tab");
+            clearActiveLink();
 
             setTimeout(() => {
                 if (window.location.pathname === "/resume") {
@@ -109,7 +127,6 @@ export default function Navbar() {
                         hash || "#hero"
                     ) as HTMLElement;
 
-                    document.body.style;
                     element?.scrollIntoView({ behavior: "instant" });
 
                     if (!hash) return;
@@ -144,23 +161,22 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, ease: [0.32, 0.72, 0, 1] }}
-            className="backdrop-blur-md bg-backdrop flex flex-row rounded-full p-2 w-min h-max mx-auto fixed inset-0 top-3 z-30 fold:px-1 fold:py-0 sm:px-5"
+            className="navbar-surface fixed left-1/2 top-3 z-30 flex h-max w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-row rounded-full p-2 fold:px-1 fold:py-0 sm:px-5"
         >
             <ul
                 id="nav-list"
-                className="relative list-none flex justify-center items-center"
+                className="relative flex list-none items-center justify-center"
             >
                 {Object.entries(navLinks).map((link, index) => (
                     <li key={index} className="flex z-20">
                         <Link
-                            className="nav-link flex justify-center items-center text-[0.82rem] p-2 font-semibold rounded-full fold:p-1.5 fold:text-xs fold:font-normal sm:mx-1 md:text-sm lg:text-[0.9rem] 2xl:text-base"
+                            className="nav-link flex whitespace-nowrap justify-center items-center text-[0.82rem] p-2 font-semibold rounded-full fold:px-1 fold:py-1 fold:text-[0.68rem] fold:font-normal sm:mx-1 md:text-sm lg:text-[0.9rem] 2xl:text-base"
                             href={link[1]}
                             {...(link[0] === "Home"
                                 ? {
                                       onClick: () => {
-                                          document
-                                              .getElementById("tab")
-                                              ?.classList.remove("visible-tab");
+                                          document.getElementById("tab")?.classList.remove("visible-tab");
+                                          clearActiveLink();
                                       },
                                   }
                                 : {
@@ -180,7 +196,7 @@ export default function Navbar() {
 
                 <div
                     id="tab"
-                    className="absolute z-10 opacity-0 rounded-full backdrop-blur-sm bg-active transition-all ease-in-out"
+                    className="nav-indicator absolute z-10 opacity-0 rounded-full transition-all ease-in-out"
                 />
 
                 <DarkModeToggle />

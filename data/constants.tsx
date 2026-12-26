@@ -1,4 +1,11 @@
-import { Github, Linkedin, Instagram, Mail } from "lucide-react";
+import type { ReactNode } from "react";
+import { siGmail, siGithub } from "simple-icons";
+
+const brandMark = (path: string) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
+        <path d={path} />
+    </svg>
+);
 
 interface NavLink {
     [key: string]: string;
@@ -7,7 +14,7 @@ interface NavLink {
 interface Social {
     name: string;
     url: string;
-    icon: JSX.Element;
+    icon: ReactNode;
 }
 
 interface Project {
@@ -16,11 +23,6 @@ interface Project {
     image: string;
     github?: string;
     demo?: string;
-}
-
-interface Skill {
-    name: string;
-    iconPath: string;
 }
 
 export const navLinks: NavLink = {
@@ -35,142 +37,51 @@ export const socials: Social[] = [
     {
         name: "Email",
         url: "mailto:nabeelasim0250@gmail.com",
-        icon: <Mail />,
+        icon: brandMark(siGmail.path),
     },
     {
-        name: "Github",
+        name: "GitHub",
         url: "https://github.com/noobeel",
-        icon: <Github />,
+        icon: brandMark(siGithub.path),
     },
     {
         name: "LinkedIn",
         url: "https://www.linkedin.com/in/mnabeelasim/",
-        icon: <Linkedin />,
-    },
-    {
-        name: "Instagram",
-        url: "https://www.instagram.com/noobeelium/",
-        icon: <Instagram />,
+        icon: <i aria-hidden="true" className="devicon-linkedin-plain text-xl" />,
     },
 ];
 
 export const projects: Project[] = [
     {
         title: "Portfolio Website",
-        description:
-            "A portfolio website built using TypeScript, Next.js, Tailwind CSS. Features ShadCN UI for stunning UI components and Framer Motion for smooth animations.",
+        description: "A personal portfolio built with Next.js and TypeScript.",
         image: "/images/projects/portfolio.webp",
         github: "https://github.com/Noobeel/portfolio",
         demo: "https://nabeelasim.net",
     },
     {
         title: "Project Task Management Tool",
-        description:
-            "A project task management tool built using Python, TypeScript, React, FastAPI, MongoDB, and Firebase. Features a REST API, user authentication, and a Kanban board.",
+        description: "A Kanban task manager built with React, FastAPI, MongoDB, and Firebase.",
         image: "/images/projects/project-task-management-tool.webp",
         github: "https://github.com/Noobeel/University-Assignments/tree/master/Project%20Task%20Management%20Tool",
     },
     {
         title: "Document Search Engine",
-        description:
-            "A document search engine built using Python, NLTK, and Sklearn. Features algorithms such as BM25, Naive Bayes, and SVC Classification as well as the Word2Vec model to enhance search parameters and rank documents from a corpus of size 27GB.",
+        description: "A search engine for a 27 GB document corpus, using BM25, Word2Vec, and classification models.",
         image: "/images/projects/document-search-engine.webp",
         github: "https://github.com/Noobeel/University-Assignments/tree/master/Search%20Engine",
     },
     {
         title: "Cypress Web Application",
-        description:
-            "A web application built using Python, Django, Google Maps API, and Bootstrap. Features a web interface for city residents to report issues like fallen trees, potholes, and garbage for the city to resolve.",
+        description: "A Django and Google Maps app for residents to report local civic issues.",
         image: "/images/projects/cypress-web-application.webp",
         github: "https://github.com/Noobeel/University-Assignments/tree/master/Cypress%20Web%20App",
     },
 ];
 
-export const skills: { [key: string]: Skill[] } = {
-    Languages: [
-        {
-            name: "Python",
-            iconPath: "python/python-original",
-        },
-        {
-            name: "Java",
-            iconPath: "java/java-original",
-        },
-        {
-            name: "PHP",
-            iconPath: "php/php-original",
-        },
-        {
-            name: "JavaScript",
-            iconPath: "javascript/javascript-original",
-        },
-        {
-            name: "TypeScript",
-            iconPath: "typescript/typescript-original",
-        },
-        {
-            name: "HTML",
-            iconPath: "html5/html5-original",
-        },
-        {
-            name: "CSS",
-            iconPath: "css3/css3-original",
-        },
-        {
-            name: "MySQL",
-            iconPath: "mysql/mysql-original",
-        },
-        {
-            name: "PL/SQL",
-            iconPath: "oracle/oracle-original",
-        },
-        {
-            name: "MongoDB",
-            iconPath: "mongodb/mongodb-original",
-        },
-    ],
-    Frameworks: [
-        {
-            name: "React",
-            iconPath: "react/react-original",
-        },
-        {
-            name: "Next.js",
-            iconPath: "nextjs/nextjs-original",
-        },
-        {
-            name: "Flask",
-            iconPath: "flask/flask-original",
-        },
-        {
-            name: "Django",
-            iconPath: "django/django-plain",
-        },
-        {
-            name: "TailwindCSS",
-            iconPath: "tailwindcss/tailwindcss-original",
-        },
-    ],
-    Tools: [
-        {
-            name: "Visual Studio Code",
-            iconPath: "vscode/vscode-original",
-        },
-        {
-            name: "Git/GitHub",
-            iconPath: "github/github-original",
-        },
-        {
-            name: "Docker",
-            iconPath: "docker/docker-original",
-        },
-        {
-            name: "Atlassian Jira",
-            iconPath: "jira/jira-original",
-        },
-        {
-            name: "Atlassian Confluence",
-            iconPath: "confluence/confluence-original",
-        },
-    ],
+export const skills: Record<string, string[]> = {
+    Languages: ["Python", "JavaScript", "TypeScript", "HTML", "CSS", "MySQL", "PL/SQL", "MongoDB"],
+    Frameworks: ["React", "Next.js", "Tailwind"],
+    Tools: ["Visual Studio Code", "Git/GitHub", "Docker", "OpenAI Codex", "Claude Code"],
+    Personal: ["Problem Solving", "Critical Thinking", "Communication", "Collaboration"],
 };

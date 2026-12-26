@@ -1,242 +1,137 @@
 "use client";
 
 import Image from "next/image";
-import { Globe, ChevronLeft, ChevronRight } from "lucide-react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { useRef, useState } from "react";
 import { projects } from "@/data/constants";
 
-import { motion, MotionConfig, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
-
 export default function Projects() {
-    const [isFocus, setIsFocus] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
-    const [isTouchDevice, setIsTouchDevice] = useState(false);
     const [currentProjectIndex, setCurrentProjectIndex] = useState(0);
+    const touchStartX = useRef<number | null>(null);
+    const currentProject = projects[currentProjectIndex];
 
-    const handleLeftArrowClick = () => {
-        setCurrentProjectIndex((previousProjectIndex) =>
-            previousProjectIndex - 1 < 0
-                ? projects.length - 1
-                : previousProjectIndex - 1
-        );
+    const showProject = (index: number) => {
+        setCurrentProjectIndex((index + projects.length) % projects.length);
     };
-
-    const handleRightArrowClick = () => {
-        setCurrentProjectIndex((previousProjectIndex) =>
-            previousProjectIndex + 1 === projects.length
-                ? 0
-                : previousProjectIndex + 1
-        );
-    };
-
-    useEffect(() => {
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-            navigator.userAgent
-        )
-            ? setIsMobile(true)
-            : setIsMobile(false);
-
-        setIsTouchDevice(
-            "ontouchstart" in window || navigator.maxTouchPoints > 0
-        );
-
-        if (isTouchDevice) {
-            const handleTouchStart = (e: TouchEvent) => {
-                const touch = e.touches[0];
-                const startX = touch.clientX;
-                const startY = touch.clientY;
-                const projectContainer =
-                    document.getElementById("projects-container");
-
-                if (!projectContainer?.contains(touch.target as Node)) return;
-
-                const handleTouchMove = (e: TouchEvent) => {
-                    const touch = e.touches[0];
-                    const diffX = touch.clientX - startX;
-                    const diffY = touch.clientY - startY;
-
-                    if (Math.abs(diffX) > Math.abs(diffY)) {
-                        if (diffX > 0) {
-                            handleLeftArrowClick();
-                        } else {
-                            handleRightArrowClick();
-                        }
-                    }
-
-                    window.removeEventListener("touchmove", handleTouchMove);
-                };
-
-                window.addEventListener("touchmove", handleTouchMove);
-            };
-
-            window.addEventListener("touchstart", handleTouchStart);
-
-            return () =>
-                window.removeEventListener("touchstart", handleTouchStart);
-        }
-    }, [isTouchDevice]);
 
     return (
-        <section id="projects" className="overflow-hidden py-10 lg:py-0">
-            <MotionConfig
-                transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
-            >
-                <div className="flex items-center relative h-max w-[90%] sm:w-4/5 md:w-4/6 lg:w-3/6 xl:w-2/4">
-                    {!isMobile && (
-                        <AnimatePresence>
-                            {isFocus && (
-                                <motion.div
-                                    className="absolute left-1.5 right-1.5 flex justify-between z-10"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    onHoverStart={() => setIsFocus(true)}
-                                    onHoverEnd={() => setIsFocus(false)}
-                                >
-                                    <button
-                                        onClick={handleLeftArrowClick}
-                                        className="flex items-center justify-center w-10 h-10 bg-background rounded-full focus:outline-none"
-                                    >
-                                        <ChevronLeft />
-                                    </button>
-                                    <button
-                                        onClick={handleRightArrowClick}
-                                        className="flex items-center justify-center w-10 h-10 bg-background rounded-full focus:outline-none"
-                                    >
-                                        <ChevronRight />
-                                    </button>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    )}
+        <section id="projects" className="overflow-hidden px-6 py-20 sm:px-10 lg:py-24">
+            <div className="w-full max-w-6xl">
+                <h2 className="mb-9 font-poppins text-3xl font-bold text-primary sm:mb-12 sm:text-4xl">
+                    Projects
+                </h2>
 
-                    <motion.div
-                        id="projects-container"
-                        className="flex flex-nowrap w-full h-full"
-                        initial={{ x: 0 }}
-                        animate={{ x: -currentProjectIndex * 100 + "%" }}
-                        onHoverStart={() => setIsFocus(true)}
-                        onHoverEnd={() => setIsFocus(false)}
-                    >
-                        {projects.map((project, index) => (
-                            <motion.div
-                                key={index}
-                                animate={{
-                                    opacity:
-                                        index === currentProjectIndex ? 1 : 0.4,
-                                    scale:
-                                        index === currentProjectIndex
-                                            ? 1
-                                            : isTouchDevice
-                                            ? 0.96
-                                            : 0.9,
-                                }}
-                                className="flex flex-col items-center justify-center rounded-lg min-w-full min-h-max shadow-lg dark:shadow-white/10 bg-card"
-                            >
-                                <div className="flex justify-center items-center overflow-y-hidden pt-2">
+                <div
+                    className="grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14"
+                    onTouchStart={(event) => {
+                        touchStartX.current = event.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(event) => {
+                        const startX = touchStartX.current;
+                        touchStartX.current = null;
+                        if (startX === null) return;
+                        const delta = event.changedTouches[0].clientX - startX;
+                        if (Math.abs(delta) > 45) {
+                            showProject(currentProjectIndex + (delta < 0 ? 1 : -1));
+                        }
+                    }}
+                >
+                    <div className="project-preview relative aspect-[16/10] overflow-hidden rounded-xl border shadow-lg shadow-slate-900/10 dark:shadow-black/30">
+                        <motion.div
+                            className="flex h-full w-full"
+                            animate={{ x: `-${currentProjectIndex * 100}%` }}
+                            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                            aria-live="polite"
+                        >
+                            {projects.map((project, index) => (
+                                <div key={project.title} className="relative h-full min-w-full">
                                     <Image
                                         src={project.image}
-                                        alt={project.title}
-                                        width={0}
-                                        height={0}
-                                        sizes="100vw"
-                                        priority={true}
-                                        className="object-contain filter brightness-[90%] rounded-lg shadow-slate-900 shadow-md mb-2 h-auto w-[95%] md:w-[90%] lg:w-[80%]"
+                                        alt={`${project.title} preview`}
+                                        fill
+                                        sizes="(max-width: 1024px) 90vw, 720px"
+                                        priority={index === 0}
+                                        className="object-contain p-2 sm:p-4"
                                     />
                                 </div>
+                            ))}
+                        </motion.div>
 
-                                <div className="flex flex-col w-full p-3 rounded-b-lg h-fit md:w-5/6">
-                                    <div className="flex flex-col items-center">
-                                        <h1 className="text-primary font-bold text-xl md:text-2xl">
-                                            {project.title}
-                                        </h1>
-                                        <p className="mx-1 text-secondary text-base md:text-lg">
-                                            {project.description}
-                                        </p>
-                                    </div>
+                        <div className="project-control-dock absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-full border p-1 sm:bottom-5 sm:right-5">
+                            <button
+                                type="button"
+                                onClick={() => showProject(currentProjectIndex - 1)}
+                                aria-label="Previous project"
+                                className="project-control grid h-10 w-10 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:w-11"
+                            >
+                                <ChevronLeft size={20} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => showProject(currentProjectIndex + 1)}
+                                aria-label="Next project"
+                                className="project-control grid h-10 w-10 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:w-11"
+                            >
+                                <ChevronRight size={20} />
+                            </button>
+                        </div>
+                    </div>
 
-                                    <div className="flex flex-row items-center justify-between w-max mt-1.5">
-                                        {project.github && (
-                                            <TooltipProvider delayDuration={0}>
-                                                <Tooltip>
-                                                    <TooltipTrigger
-                                                        tabIndex={-1}
-                                                    >
-                                                        <a
-                                                            tabIndex={-1}
-                                                            href={
-                                                                project.github
-                                                            }
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="mr-2 text-secondary hover:text-primary lg:mr-3"
-                                                        >
-                                                            <i className="devicon-github-plain text-3xl lg:text-4xl" />
-                                                        </a>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="top">
-                                                        <p>GitHub Repo</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        )}
-                                        {project.demo && (
-                                            <TooltipProvider delayDuration={0}>
-                                                <Tooltip>
-                                                    <TooltipTrigger
-                                                        tabIndex={-1}
-                                                    >
-                                                        <a
-                                                            tabIndex={-1}
-                                                            href={project.demo}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="text-secondary hover:text-primary"
-                                                        >
-                                                            <Globe className="w-[1.875rem] h-[1.875rem] lg:w-[2.25rem] lg:h-[2.25rem]" />
-                                                        </a>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="top">
-                                                        <p>Demo</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        )}
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                    <div className="flex min-h-52 flex-col justify-center lg:min-h-64">
+                        <motion.div
+                            key={currentProject.title}
+                            initial={{ opacity: 0, y: 7 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.28 }}
+                        >
+                            <h3 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
+                                {currentProject.title}
+                            </h3>
+                            <p className="mt-4 max-w-lg text-base leading-relaxed text-secondary sm:text-lg">
+                                {currentProject.description}
+                            </p>
+                            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                                {currentProject.github && (
+                                    <a
+                                        href={currentProject.github}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 border-b border-primary/35 pb-1 text-sm font-semibold text-primary transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        Source code <ArrowUpRight size={16} />
+                                    </a>
+                                )}
+                                {currentProject.demo && (
+                                    <a
+                                        href={currentProject.demo}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 border-b border-primary/35 pb-1 text-sm font-semibold text-primary transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        Visit project <ArrowUpRight size={16} />
+                                    </a>
+                                )}
+                            </div>
+                        </motion.div>
 
-                    <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 z-5">
-                        <div className="flex gap-3 px-3 py-2 bg-background rounded-full opacity-80">
-                            {[...projects].map((_, index) => (
+                        <div className="mt-8 flex items-center gap-2" aria-label="Choose a project">
+                            {projects.map((project, index) => (
                                 <button
-                                    key={index}
-                                    onClick={() =>
-                                        setCurrentProjectIndex(index)
-                                    }
+                                    key={project.title}
+                                    type="button"
+                                    onClick={() => showProject(index)}
+                                    aria-label={`Show ${project.title}`}
+                                    aria-current={index === currentProjectIndex ? "true" : undefined}
+                                    className="grid h-7 w-7 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
-                                    <div
-                                        className={`w-2 h-2 rounded-full
-                                        ${
-                                            index === currentProjectIndex
-                                                ? "bg-primary"
-                                                : "bg-zinc-400 dark:bg-zinc-600"
-                                        }`}
-                                    />
+                                    <span className={`h-2 w-2 rounded-full transition-all ${index === currentProjectIndex ? "w-6 bg-primary" : "bg-primary/30 hover:bg-primary/60"}`} />
                                 </button>
                             ))}
                         </div>
                     </div>
                 </div>
-            </MotionConfig>
+            </div>
         </section>
     );
 }

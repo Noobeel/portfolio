@@ -5,23 +5,18 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function DarkModeToggle() {
-    const { theme, setTheme } = useTheme();
+    const { resolvedTheme, setTheme } = useTheme();
 
     const handleChangeTheme = () => {
-        if (theme == "system") {
-            window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? setTheme("light")
-                : setTheme("dark");
-        } else {
-            theme == "dark" ? setTheme("light") : setTheme("dark");
-        }
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
     };
 
     return (
         <Button
+            type="button"
             variant="outline"
             size="icon"
-            className="bg-transparent hover:bg-transparent w-max h-max p-2 sm:mx-1 fold:px-1.5"
+            className="bg-transparent hover:bg-transparent w-max h-max p-2 sm:mx-1 fold:p-1"
             id="theme-toggle"
             onClick={handleChangeTheme}
         >

@@ -1,52 +1,21 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { skills } from "@/data/constants";
-import Image from "next/image";
 
 export default function Skills() {
     return (
-        <Tabs
-            defaultValue="languages"
-            orientation="vertical"
-            className="flex flex-col items-center justify-center mb-2"
-        >
-            <h1 className="font-poppins font-bold text-2xl text-center text-primary md:text-3xl m-2 mt-4 sm:mt-5 lg:mt-2">
-                Skills
-            </h1>
-
-            <div className="flex flex-row justify-center">
-                <TabsList>
-                    <TabsTrigger value="languages">Languages</TabsTrigger>
-                    <TabsTrigger value="frameworks">Frameworks</TabsTrigger>
-                    <TabsTrigger value="tools">Tools</TabsTrigger>
-                </TabsList>
-            </div>
-
-            {Object.keys(skills).map((skill_type, index) => (
-                <TabsContent
-                    value={skill_type.toLowerCase()}
-                    className="data-[state=active]:skills-card shadow-lg dark:shadow-white/10"
-                    key={index}
-                >
-                    {skills[skill_type].map((skill, index) => (
-                        <div
-                            className="flex flex-col items-center justify-center p-3 md:px-4 lg:px-6"
-                            key={index}
-                        >
-                            <Image
-                                src={`https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${skill.iconPath}.svg`}
-                                alt={skill.name}
-                                width={0}
-                                height={0}
-                                className={`w-10 h-10 sm:w-12 sm:h-12 ${
-                                    skill.name == "Django" &&
-                                    "dark:mix-blend-plus-lighter"
-                                }`}
-                            />
-                            <p className="text-center">{skill.name}</p>
-                        </div>
-                    ))}
-                </TabsContent>
-            ))}
-        </Tabs>
+        <div>
+            <h3 className="mb-4 text-sm font-semibold text-primary">Tools I use</h3>
+            <dl className="divide-y divide-primary/15 border-y border-primary/15">
+                {Object.entries(skills).map(([group, items]) => (
+                    <div key={group} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-5">
+                        <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                            {group}
+                        </dt>
+                        <dd className="text-sm leading-6 text-primary sm:text-base">
+                            {items.join(" · ")}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
     );
 }
